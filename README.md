@@ -1,4 +1,6 @@
-# AI Engineer Project
+# AI Engineer - Career-Assistant
+
+A chat assistant that helps with job searching. It understands Russian and English, gives short answers, and streams them as they are written.
 
 ### UV – Python Package Manager
 
