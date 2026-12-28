@@ -1,27 +1,16 @@
-from anthropic.types.organization import spend_limit_auto_raise_reverts_to
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from anthropic import Anthropic
-from dotenv import load_dotenv
 from pydantic import BaseModel
 import json
 from fastapi.responses import StreamingResponse
 from pathlib import Path
+from app.store import RESUME, VACANCIES, short_salary, APPLICATIONS
+from app.agent import MODEL, client, run_agent
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
 
-load_dotenv()
-
-client = Anthropic()
-
-MODEL = "claude-sonnet-5-5"
-SYSTEM = "if you give an answer,You are assistant you are helping by searching new jobs and you can understand Russian and English text, always give short answer and certain, use only one language, it is up to Question language!"
-
-
-DATA = Path('data')
-VACANCIES = json.loads((BASE_DIR / DATA / "vacancies.json").read_text(encoding="utf-8"))
-RESUME = (BASE_DIR / DATA / "resume.md").read_text(encoding="utf-8")
 app = FastAPI()
 
 class ChatRequest(BaseModel):
@@ -74,16 +63,11 @@ def event(data: dict) -> str:
 def chat(request: ChatRequest):
     def events():
         try:
-            with client.messages.stream(
-                model=MODEL,
-                max_tokens=1024,
-                system=SYSTEM,
-                messages=request.messages,
-            ) as stream:
-                for text in stream.text_stream:
-                    yield event({"type": "text", "text": text})
+            for e in run_agent(request.messages):
+                yield event(e)
         except Exception as e:
             yield event({"type": "error", "message": str(e)})
+
         yield event({"type": "done"})
 
     return StreamingResponse(events(), media_type="text/event-stream")
@@ -111,13 +95,14 @@ def get_vacancy(vacancy_id: int):
 
 
 @app.get("/api/resume")
-def get_vacancy():
+def get_resume():
     return {"text": RESUME}
 
 
-def short_salary(v: dict) -> str:
-    sign = {"RUB": "₽", "USD": "$", "EUR": "€"}[v["currency"]]
-    return f"{v['salary_from']:,}-{v['salary_to']:,} {sign}".replace(",", "")
+@app.get("/api/applications")
+def list_applications():
+    #reverse array ::-1
+    return APPLICATIONS[::-1]
 
 
 
