@@ -55,6 +55,34 @@ TOOLS = [
             "properties": {},
         }
     },
+    {
+        "name": "update_application",
+        "description": "Change application status by request of user, it can be interview, offer and rejected according to user request!",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "application_id": {"type": "integer"},
+                "status": {"type": "string"},
+            },
+        }
+    },
+    {
+        "name": "delete_application",
+        "description": (
+            "Delete an existing job application by its ID. "
+            "Only delete an application after the user has explicitly confirmed "
+            "the deletion. If the user requests deletion, first identify the "
+            "application and ask for confirmation. Do not execute this tool "
+            "before receiving explicit confirmation. "
+            "If the user declines, do not delete anything."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "application_id": {"type": "integer"},
+            },
+        }
+    },
 ]
 
 
@@ -105,12 +133,29 @@ def list_applications():
     return APPLICATIONS
 
 
+def update_application(application_id: int, status: str):
+    for a in APPLICATIONS:
+        if a["id"] == application_id and a["status"] != status:
+            a["status"] = status
+    print(APPLICATIONS)
+    return {"updated": application_id}
+
+def delete_application(application_id: int):
+    for a in APPLICATIONS:
+        if a["id"] == application_id:
+            APPLICATIONS.remove(a)
+
+    print(APPLICATIONS)
+    return {"updated": application_id}
+
 FUNCTIONS = {
     "filter_vacancies": filter_vacancies,
     "get_resume": get_resume,
     "get_vacancy": get_vacancy,
     "add_application": add_application,
-    "list_applications": list_applications
+    "list_applications": list_applications,
+    "update_application": update_application,
+    "delete_application": delete_application
 }
 
 def run_tool(name: str, args: dict) -> str:
