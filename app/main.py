@@ -4,7 +4,9 @@ from pydantic import BaseModel
 import json
 from fastapi.responses import StreamingResponse
 from pathlib import Path
-from app.store import RESUME, VACANCIES, short_salary, APPLICATIONS
+
+from app.store import RESUME, card, conn
+from app.agent import MODEL, client, run_agent
 from app.agent import MODEL, client, run_agent
 
 
@@ -74,36 +76,34 @@ def chat(request: ChatRequest):
 
 @app.get("/api/vacancies")
 def list_vacancies():
-    return [
-        {"id": v["id"],
-        "title": v["title"],
-        "company": v["company"],
-        "city": v["city"],
-        "format": v["format"],
-        "salary": short_salary(v)} for v in VACANCIES
-    ]
+    rows = conn.execute(
+        "SELECT id, title, company, city, format, salary_from, salary_to, currency FROM vacancies ORDER BY id"
+    ).fetchall()
+    return [{**card(r), "city": r["city"]} for r in rows]
 
 
 @app.get("/api/vacancies/{vacancy_id}")
 def get_vacancy(vacancy_id: int):
-    for v in VACANCIES:
-        if v["id"] == vacancy_id:
-            return v
-    raise HTTPException(status_code=404, detail="Not found")
+    row = conn.execute(
+        "SELECT id, title, company, city, format, salary_from, salary_to, currency, experience, text "
+        "FROM vacancies WHERE id = %s",
+        (vacancy_id,),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "Not found")
+    return row
+
+
+@app.get("/api/applications")
+def list_applications():
+    return conn.execute(
+        "SELECT id, company, position, vacancy_id, status, note FROM applications ORDER BY id DESC"
+    ).fetchall()
 
 
 @app.get("/api/resume")
 def get_resume():
     return {"text": RESUME}
-
-
-@app.get("/api/applications")
-def list_applications():
-    #reverse array ::-1
-    return APPLICATIONS[::-1]
-
-
-
 
 
 app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
