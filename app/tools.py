@@ -196,7 +196,8 @@ FUNCTIONS = {
     "add_application": add_application,
     "list_applications": list_applications,
     "update_application": update_application,
-    "delete_application": delete_application
+    "delete_application": delete_application,
+    "search_vacancies": search_vacancies
 }
 
 def run_tool(name: str, args: dict) -> str:
