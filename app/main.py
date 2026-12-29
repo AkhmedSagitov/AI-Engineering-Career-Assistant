@@ -49,8 +49,6 @@ def analyze_vacancy(request: AnalyzeRequest) -> VacancyAnalysis:
         }],
         output_format=VacancyAnalysis,
     )
-    print("request", request, "\n\n\n\n")
-    print("response", response.parsed_output)
     return response.parsed_output
 
 

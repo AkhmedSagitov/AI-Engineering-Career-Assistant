@@ -49,7 +49,7 @@ TOOLS = [
     },
     {
         "name": "list_applications",
-        "description": "Return all allpiyes of user from tracker",
+        "description": "Return all all applies of user from tracker",
         "input_schema": {
             "type": "object",
             "properties": {},
