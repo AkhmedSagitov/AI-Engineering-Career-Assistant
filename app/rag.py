@@ -61,6 +61,7 @@ def search_notes(query: str, limit: int = 4) -> list[dict]:
     ).fetchall()
 
     scores = {}
+
     for ranking in (by_meaning, by_words):
         for place, row in enumerate(ranking):
             scores[row["id"]] = scores.get(row["id"], 0) + 1 / (60 + place)
