@@ -71,3 +71,32 @@ def search_notes(query: str, limit: int = 4) -> list[dict]:
 
     rows.sort(key=lambda r: best.index(r["id"]))
     return [{"source": r["source"], "content": r["content"]} for r in rows]
+
+#
+# from langchain_core.documents import Document
+# from langchain_text_splitters import RecursiveCharacterTextSplitter
+#
+# # Split documents
+# splitter = RecursiveCharacterTextSplitter(
+#     chunk_size=500,
+#     chunk_overlap=50,
+# )
+#
+# documents = []
+#
+# for path in sorted((DATA / "notes").glob("*.md")):
+#     text = path.read_text(encoding="utf-8")
+#     title = text.splitlines()[0]
+#
+#     chunks = splitter.split_text(text)
+#
+#     for chunk in chunks:
+#         documents.append(
+#             Document(
+#                 page_content=chunk,
+#                 metadata={"source": path.name, "title": title},
+#             )
+#         )
+#
+# # Store documents and generate embeddings automatically
+# vector_store.add_documents(documents)
