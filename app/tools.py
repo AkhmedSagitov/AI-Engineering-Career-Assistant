@@ -2,6 +2,7 @@ import json
 import numpy as np
 from app.store import RESUME, card, conn
 from app.embeddings import embed
+from app.rag import search_notes
 
 TOOLS = [
     {
@@ -101,7 +102,21 @@ TOOLS = [
             },
             "required": ["query"]
         }
-    }
+    },
+    {
+        "name": "search_notes",
+        "description": "Find information in the user's notes from previous interviews about what companies asked: questions, coding tasks, and interview stages. Use this when answering questions about interview preparation or specific companies",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "What are we searching are ... for example, 'RAG questions' or 'Gateway Labs live coding»"
+                }
+            },
+            "required": ["query"],
+        },
+    },
 ]
 
 
@@ -197,7 +212,8 @@ FUNCTIONS = {
     "list_applications": list_applications,
     "update_application": update_application,
     "delete_application": delete_application,
-    "search_vacancies": search_vacancies
+    "search_vacancies": search_vacancies,
+    "search_notes": search_notes,
 }
 
 def run_tool(name: str, args: dict) -> str:

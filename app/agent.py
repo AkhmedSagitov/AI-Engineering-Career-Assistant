@@ -16,7 +16,9 @@ Rules:
 - When mentioning a vacancy from the database, always include its ID in the format #12.
 - Add applications to the tracker only when the user explicitly asks.
 - Write in Russian or English, depending on the language of the user's question.
-- Keep responses short, clear, and to the point."""
+- Keep responses short, clear, and to the point.
+- Answer interview-related questions using notes retrieved by search_notes, and include the source at the end of every fact: [filename].
+- If the notes don't contain the answer, say so explicitly. Do not make anything up."""
 
 MAX_STEPS = 8
 

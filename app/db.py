@@ -30,6 +30,15 @@ CREATE TABLE IF NOT EXISTS applications (
     note       TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+    
+CREATE TABLE IF NOT EXISTS chunks (
+    id        SERIAL PRIMARY KEY,
+    source    TEXT NOT NULL,
+    content   TEXT NOT NULL,
+    embedding vector(1024) NOT NULL,
+    tsv       tsvector GENERATED ALWAYS AS (to_tsvector('russian', content)) STORED
+);
+
 """
 
 
